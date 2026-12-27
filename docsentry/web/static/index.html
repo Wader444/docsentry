@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17202e">
+<title>DocSentry · Documentation drift workbench</title>
+<meta name="description" content="DocSentry traces Python signature changes with the AST, drafts documentation grounded in those facts, and validates every draft before you ship it.">
+<link rel="stylesheet" href="/static/ui.css">
+<script defer src="/static/ui.js"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">◈</span> DocSentry</a>
+    <div class="navlinks"><a href="#workspace">Workbench</a><a href="#report">Run output</a><a href="#how">How it works</a></div>
+    <span class="engine" id="engine">Connecting</span>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <small>AST-FIRST DOCUMENTATION SYNC</small>
+      <h1>Code changes.<br><em>Docs keep up.</em></h1>
+      <p>DocSentry reads two versions of your Python code, works out exactly which signatures moved, and drafts documentation from those facts — then checks every draft against the code before you see it.</p>
+      <div class="herocta">
+        <a class="primary" href="#workspace">Open the workbench</a>
+        <span class="heronote">No API key needed · runs offline by default</span>
+      </div>
+    </div>
+    <div class="visual" aria-label="The three DocSentry layers: source, syntax tree, documentation">
+      <div class="layer l1"><span class="ltag">01 · SOURCE</span><code>def calculate_total(price, quantity, <b>tax=0.0</b>) -&gt; float:</code></div>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <div class="layer l2"><span class="ltag">02 · SYNTAX TREE</span><code>parameter_added: tax · return_annotation_changed · impact HIGH</code></div>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <div class="layer l3"><span class="ltag">03 · DOCUMENTATION</span><code>tax: Defaults to 0.0. <span class="ok">✓ 6/6 checks passed</span></code></div>
+    </div>
+  </section>
+
+  <section id="workspace">
+    <div class="sectionhead"><div><small>INPUT</small><h2>Run workbench</h2></div><span class="counter">Python 3.11+ analysis</span></div>
+    <div class="workspace">
+      <form id="runform">
+        <label for="mode">Source</label>
+        <select id="mode">
+          <option value="sample">Sample comparison</option>
+          <option value="github">GitHub repository</option>
+          <option value="python">Python code</option>
+          <option value="zip">Repository ZIP</option>
+        </select>
+        <div data-mode="sample" class="modepanel">
+          <h3>Calculator, before and after</h3>
+          <p>The original calculator against a revision that adds a <code>tax</code> parameter, a <code>reason</code> argument and two return annotations — while the docstrings stay stale.</p>
+          <code class="pathchip">sample_repo/before → sample_repo/after</code>
+        </div>
+        <div data-mode="github" class="modepanel" hidden>
+          <label for="repo">Public repository</label>
+          <input id="repo" placeholder="owner/repository" autocomplete="off">
+          <div class="pair">
+            <div><label for="base">Base revision (optional)</label><input id="base" placeholder="Tag or commit"></div>
+            <div><label for="head">Target revision</label><input id="head" placeholder="HEAD"></div>
+          </div>
+          <label for="path">Package or file (optional)</label>
+          <input id="path" placeholder="src/package">
+          <p class="hint">Leave the base empty to inventory a single snapshot instead of comparing revisions.</p>
+        </div>
+        <div data-mode="python" class="modepanel" hidden>
+          <label for="code">Paste Python, or load a .py file</label>
+          <textarea id="code" rows="7" spellcheck="false" placeholder="def calculate_total(price, quantity, tax=0.0) -> float:"></textarea>
+          <input id="pyfile" type="file" accept=".py">
+        </div>
+        <div data-mode="zip" class="modepanel" hidden>
+          <label for="zip">Python repository archive</label>
+          <input id="zip" type="file" accept=".zip">
+          <p class="hint">ZIP up to 16 MiB. Files are parsed as text in memory — nothing is executed or extracted to disk.</p>
+        </div>
+        <button class="primary big" id="submit">Run analysis</button>
+      </form>
+      <aside>
+        <div class="terminalhead"><span class="lights" aria-hidden="true">● ● ●</span><span>docsentry / console</span></div>
+        <div class="terminal"><code id="cmd">$ python -m docsentry.web.cli --sample</code><pre id="log" role="status">Ready for input.</pre></div>
+        <div class="sidecard">
+          <h3>What gets checked</h3>
+          <ul>
+            <li>Every parameter documented, none invented</li>
+            <li>Return text matches the annotation</li>
+            <li>Draft belongs to the right symbol</li>
+            <li>Summary and docstring are non-empty</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="report">
+    <div class="sectionhead"><div><small>OUTPUT</small><h2>Run report</h2></div><button id="download" disabled>Export Markdown</button></div>
+    <div id="summary" class="summary">Run an analysis to see signatures, documentation drafts, and validation checks.</div>
+    <div id="results"></div>
+  </section>
+
+  <section id="how">
+    <div class="sectionhead"><div><small>METHOD</small><h2>How it works</h2></div></div>
+    <div class="steps">
+      <article><span class="stepno">1</span><h3>Parse</h3><p>Both revisions are parsed with Python's own <code>ast</code> module. Functions, methods and classes become symbol records with parameters, defaults, decorators and docstrings.</p></article>
+      <article><span class="stepno">2</span><h3>Detect</h3><p>Symbols are compared structurally, so formatting and comment edits produce no findings. Real changes are named precisely — <code>parameter_added</code>, <code>parameter_renamed</code>, <code>async_changed</code> — with a documentation impact level.</p></article>
+      <article><span class="stepno">3</span><h3>Draft</h3><p>The change record, not a raw diff, grounds the draft. Offline mode writes it deterministically; with Groq configured, a model writes it under the same facts.</p></article>
+      <article><span class="stepno">4</span><h3>Validate</h3><p>Six deterministic checks compare the draft with the code. A failed check sends the errors back for one correction pass; anything still failing is marked for your review, never shipped silently.</p></article>
+    </div>
+  </section>
+</main>
+<footer><span class="brand"><span class="mark" aria-hidden="true">◈</span> DocSentry</span><span>AST first. LLM second. Validation before automation.</span></footer>
+</body>
+</html>
