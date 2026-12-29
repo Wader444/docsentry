@@ -1,6 +1,10 @@
-# Current web release
+# DocSentry — Live Demo
 
-Start with [add.md](add.md) for the browser workbench, Python CLI, Docker image, optional model configuration, and instructor demonstration. The sections below describe the original Phase 1 and Phase 2 developer API.
+- **Live app:** https://docsentry-ten.vercel.app (workspace sign-in required)
+- **Demo repository:** https://github.com/Wader444/docsentry-demo — in the workbench choose GitHub mode, repository `Wader444/docsentry-demo`, base `before`, head `main` to see documentation drift detected, critic-checked and patched.
+- **Deployment:** see [DEPLOY.md](DEPLOY.md). **Phase 3 design:** see [PHASE3.md](PHASE3.md).
+
+Start with [add.md](add.md) for the browser workbench, Python CLI, Docker image, optional model configuration, and instructor demonstration.
 
 # DocSentry 🛡️
 
