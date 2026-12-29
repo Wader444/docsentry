@@ -76,7 +76,7 @@ class GroqProvider(LLMProvider):
             except RateLimitError as exc:
                 last_exc = exc
                 if attempt < config.LLM_MAX_RETRIES:
-                    wait = 2 ** attempt  # exponential backoff: 1s, 2s
+                    wait = min(3 * (2 ** attempt), 30)  # free-tier TPM limits need longer waits
                     logger.warning("Groq rate limit hit — retry %d/%d in %ds", attempt + 1, config.LLM_MAX_RETRIES, wait)
                     await asyncio.sleep(wait)
 

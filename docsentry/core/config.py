@@ -47,4 +47,4 @@ GROQ_MODEL: str = _get("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # ── Request tuning ────────────────────────────────────────────────────────────
 LLM_TIMEOUT: float = _get_float("LLM_TIMEOUT", 30.0)
-LLM_MAX_RETRIES: int = _get_int("LLM_MAX_RETRIES", 2)
+LLM_MAX_RETRIES: int = _get_int("LLM_MAX_RETRIES", 5)
