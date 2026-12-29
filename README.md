@@ -145,7 +145,7 @@ By default, `LLM_PROVIDER=mock` is enabled for full offline functionality withou
 ```ini
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 ```
 
 ---

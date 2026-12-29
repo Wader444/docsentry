@@ -43,7 +43,7 @@ LLM_PROVIDER: str = _get("LLM_PROVIDER", "mock")
 
 # ── Groq ──────────────────────────────────────────────────────────────────────
 GROQ_API_KEY: str = _get("GROQ_API_KEY", "")
-GROQ_MODEL: str = _get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL: str = _get("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # ── Request tuning ────────────────────────────────────────────────────────────
 LLM_TIMEOUT: float = _get_float("LLM_TIMEOUT", 30.0)

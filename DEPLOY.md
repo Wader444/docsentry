@@ -24,7 +24,7 @@
 | `LLM_PROVIDER` | choosing provider | `mock` (default, free) or `groq` |
 | `WORKSPACE_PASSWORD` | protecting the public workbench | a password you choose; required if `LLM_PROVIDER=groq` |
 | `GROQ_API_KEY` | live Groq drafting + critic | from console.groq.com; never paste in chat |
-| `GROQ_MODEL` | model choice | `llama-3.3-70b-versatile` (default) |
+| `GROQ_MODEL` | model choice | `openai/gpt-oss-120b` (default) |
 | `DOCSENTRY_TOKEN_BUDGET` | run cost cap | e.g. `60000` (default) |
 | `GITHUB_TOKEN` | draft-PR sync CLI only | not needed by the web app; only for `python -m docsentry.sync --execute` |
 

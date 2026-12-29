@@ -40,7 +40,7 @@ Create `.env` from `.env.example` first. The container runs as a non-root user a
 | `LLM_PROVIDER` | `mock` by default, or `groq` | Selects deterministic AST drafts or model generation. |
 | `WORKSPACE_PASSWORD` | A long random secret for hosting | Protects the UI and run API with HTTP Basic authentication. Required for Groq. Blank enables local offline access without sign-in. |
 | `GROQ_API_KEY` | Create a key in your Groq organization | Required only for Groq. Store it in the server environment. |
-| `GROQ_MODEL` | Example: `llama-3.3-70b-versatile` | Choose a chat model available to your Groq account with JSON-object output. |
+| `GROQ_MODEL` | Example: `openai/gpt-oss-120b` | Choose a chat model available to your Groq account with JSON-object output. |
 | `LLM_TIMEOUT` | Example file sets `15` seconds | Deadline per model request. |
 | `LLM_MAX_RETRIES` | Example file sets `1` | Additional attempts on eligible provider failures. |
 | `PORT` | Local Docker default `8000` | Container listen port. The local Uvicorn command uses its explicit port. |
