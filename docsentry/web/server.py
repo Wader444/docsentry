@@ -47,7 +47,7 @@ def home():
 
 @app.get("/api/config")
 def settings():
-    return {"provider": config.LLM_PROVIDER, "model": config.GROQ_MODEL if config.LLM_PROVIDER == "groq" else "Deterministic AST"}
+    return {"provider": config.LLM_PROVIDER, "model": config.GROQ_MODEL if config.LLM_PROVIDER == "groq" else "Deterministic AST", "pr_ready": bool(os.getenv("GITHUB_TOKEN"))}
 
 
 async def get_input(request):
@@ -129,6 +129,50 @@ async def run(request: Request):
             return await inspect_run(request)
     except TimeoutError:
         raise HTTPException(504, "Run timed out. Try a smaller package.")
+    finally:
+        active_runs -= 1
+
+
+@app.post("/api/pr")
+async def open_pr(request: Request):
+    """Run GitHub-mode analysis and open a draft PR with approved patches.
+
+    Without GITHUB_TOKEN this returns the dry-run plan only; nothing is
+    written to GitHub. Never merges, never pushes to the base branch.
+    """
+    if request.headers.get("x-docsentry") != "workbench":
+        raise HTTPException(400, "Supply the X-DocSentry workbench header.")
+    if request.query_params.get("mode") != "github":
+        raise HTTPException(422, "Draft PRs need GitHub mode with repo, base and head.")
+    repo = request.query_params.get("repo", "")
+    base = request.query_params.get("base") or "main"
+    head = request.query_params.get("head") or "HEAD"
+    global active_runs
+    if active_runs >= MAX_RUNS:
+        raise HTTPException(429, "Both workers are busy. Retry shortly.")
+    active_runs += 1
+    try:
+        async with asyncio.timeout(240):
+            after, _ = await github(repo, head)
+            before, _ = await github(repo, base)
+            from docsentry.sync import run_sync
+            from docsentry.github_sync.client import GitHubSyncClient
+            result = await run_sync(before, after)
+            client = GitHubSyncClient()
+            plan = client.plan(repo, result["patched_files"], result["rows"],
+                               base_branch=head if head != "HEAD" else base)
+            executed = False
+            if os.getenv("GITHUB_TOKEN") and result["patched_files"]:
+                plan = await asyncio.to_thread(client.execute, plan)
+                executed = True
+            return {"repo": plan.repo, "branch": plan.branch,
+                    "dry_run": plan.dry_run, "executed": executed,
+                    "pr_url": plan.pr_url, "details": plan.details,
+                    "approved": result["approved"],
+                    "human_review": result["human_review"],
+                    "patched_files": sorted(result["patched_files"])}
+    except TimeoutError:
+        raise HTTPException(504, "PR run timed out. Try a smaller package.")
     finally:
         active_runs -= 1
 
