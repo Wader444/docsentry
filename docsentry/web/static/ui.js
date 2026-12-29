@@ -135,7 +135,7 @@ $('runform').addEventListener('submit',async event=>{
     if(!response.ok) throw Error(data.detail || 'Analysis failed.');
     report=data; render(data);
     $('log').textContent=['Parsed '+data.files+' files.',data.total+' findings · '+data.provider+' provider.',data.rows.filter(r=>r.status==='Approved').length+' drafts approved by validation + critic.','Report ready in '+data.seconds+' s.'].join('\n');
-    $('download').disabled=false;
+    $('download').disabled=false; $('openpr').disabled = mode!=='github';
     $('report').scrollIntoView({block:'start'});
   } catch(error) {
     $('log').textContent='Run failed. '+error.message;
@@ -153,5 +153,19 @@ $('download').addEventListener('click',()=>{
   if(report.skipped.length) parts.push('## Skipped inputs',block(report.skipped.join('\n')));
   const url=URL.createObjectURL(new Blob([parts.join('\n\n')],{type:'text/markdown'}));
   const link=node('a',''); link.href=url; link.download='docsentry-report.md'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('openpr').addEventListener('click',async()=>{
+  const query=new URLSearchParams({mode:'github'});
+  for (const key of ['repo','head','base','path']) query.set(key,$(key).value.trim());
+  $('openpr').disabled=true; $('log').textContent='Preparing draft pull request…';
+  try{
+    const response=await fetch('/api/pr?'+query,{method:'POST',headers:{'X-DocSentry':'workbench'}});
+    const data=await response.json();
+    if(!response.ok) throw Error(data.detail||'PR preparation failed.');
+    $('log').textContent=data.executed
+      ? 'Draft PR opened: '+data.pr_url
+      : 'Dry-run plan (set GITHUB_TOKEN on the server to execute):\n'+data.details.join('\n');
+  }catch(error){ $('log').textContent='Draft PR failed. '+error.message; }
+  finally{ $('openpr').disabled=false; }
 });
 command();
